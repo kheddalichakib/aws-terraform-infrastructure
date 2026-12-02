@@ -34,3 +34,15 @@ resource "aws_subnet" "public" {
     "kubernetes.io/role/elb" = "1"
   })
 }
+resource "aws_subnet" "private" {
+  count = var.az_count
+
+  vpc_id            = aws_vpc.this.id
+  cidr_block        = local.private_subnets[count.index]
+  availability_zone = local.azs[count.index]
+
+  tags = merge(var.tags, {
+    Name                              = "${var.name}-private-${local.azs[count.index]}"
+    "kubernetes.io/role/internal-elb" = "1"
+  })
+}
